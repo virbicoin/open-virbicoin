@@ -1,3 +1,16 @@
+## OpenVirBiCoin (ovbc) v3.3.11 (unreleased)
+
+Consensus:
+* **The Miche fork (block 6,300,000) removes the difficulty bomb**
+  (`bombDefuseTransition` in the VirBiCoin chainspec), together with
+  go-virbicoin. Left in place, the bomb (delayed by 5,000,000 blocks) would
+  slow the chain from about block 7,400,000 and keep it from reaching the
+  Celestia fork at 10,500,000. Before Miche it adds at most 2^11 to a
+  difficulty in the billions, so nothing changes until then. The fork ID does
+  not change: block 6,300,000 is already a fork (the reward step to 6 VBC).
+  **Upgrade every ovbc node before block 6,300,000**: older versions keep the
+  bomb and split from the network at that block.
+
 ## OpenVirBiCoin (ovbc) v3.3.10
 
 Networking:

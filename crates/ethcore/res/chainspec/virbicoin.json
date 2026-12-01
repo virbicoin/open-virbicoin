@@ -21,7 +21,8 @@
 				"eip100bTransition": "0x0",
 				"difficultyBombDelays": {
 					"0x0": "0x4c4b40"
-				}
+				},
+				"bombDefuseTransition": "0x602160"
 			}
 		}
 	},

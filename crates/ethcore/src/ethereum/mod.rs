@@ -401,6 +401,51 @@ mod tests {
         );
     }
 
+    /// The Miche fork (block 6,300,000) removes the difficulty bomb: up to its last block the
+    /// difficulty is the Constantinople one, bomb delayed by 5,000,000 blocks; from its first
+    /// block on there is no exponential factor. go-virbicoin checks the same cases
+    /// (consensus/ethash TestMicheRemovesTheBomb): the two clients must agree.
+    #[test]
+    fn virbicoin_miche_removes_difficulty_bomb() {
+        use types::header::Header;
+
+        let spec = new_virbicoin(&::std::env::temp_dir());
+        // (block, seconds after its parent, the parent has uncles, difficulty)
+        let cases: [(u64, u64, bool, u64); 8] = [
+            // before Miche the bomb adds 2^((block - 5,000,000) / 100,000 - 2) from 5,200,000
+            (5_199_999, 13, false, 24_000_000_000),
+            (5_200_000, 13, false, 24_000_000_001),
+            (6_299_999, 13, false, 24_000_001_024),
+            (6_299_999, 5, true, 24_093_751_024), // + 24e9 / 512 * 2 after uncles
+            // from Miche on there is no bomb
+            (6_300_000, 13, false, 24_000_000_000),
+            (6_300_000, 5, true, 24_093_750_000),
+            (7_500_000, 13, false, 24_000_000_000), // the bomb would add 2^23
+            (8_400_000, 40, false, 23_859_375_000), // - 24e9 / 512 * 3 for a slow block
+        ];
+        for &(number, gap, uncles, want) in cases.iter() {
+            let mut parent = Header::default();
+            parent.set_number(number - 1);
+            parent.set_timestamp(1_000_000);
+            parent.set_difficulty(U256::from(24_000_000_000u64));
+            if uncles {
+                parent.set_uncles_hash(H256::from_low_u64_be(1));
+            }
+            let mut header = Header::default();
+            header.set_number(number);
+            header.set_timestamp(1_000_000 + gap);
+            spec.engine.populate_from_parent(&mut header, &parent);
+            assert_eq!(
+                *header.difficulty(),
+                U256::from(want),
+                "block {} ({} s after its parent, uncles {})",
+                number,
+                gap,
+                uncles
+            );
+        }
+    }
+
     #[test]
     fn ensure_db_good() {
         let spec = new_morden(&::std::env::temp_dir());
