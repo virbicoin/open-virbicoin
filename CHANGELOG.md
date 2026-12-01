@@ -1,4 +1,4 @@
-## OpenVirBiCoin (ovbc) v3.3.11 (unreleased)
+## OpenVirBiCoin (ovbc) v3.3.11
 
 Consensus:
 * **The Miche fork (block 6,300,000) removes the difficulty bomb**
