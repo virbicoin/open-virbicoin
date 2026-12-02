@@ -1,3 +1,14 @@
+## OpenVirBiCoin (ovbc) v3.3.13
+
+Network:
+* **Osaka bootnode moved** (`nodes` in the VirBiCoin chainspec). The Osaka
+  bootnode now listens at 203.76.244.131 with a new node key; the entry
+  shipped in v3.3.12 (203.76.245.157) is no longer in use. Same list as
+  go-virbicoin v1.9.43. No consensus change: nodes that pass their own
+  `--bootnodes` or reserved peers do not need this release; if their list
+  has the old Osaka entry, replace it with
+  `enode://5cbeac4421f1a882c73bbdfab43aa58980a780b317ec99837f28ba089bf2a2f775cc3a3769ababbffd48be6d81b172d91ae4b7303c3b2ee4f9611783d68524e7@203.76.244.131:28329`.
+
 ## OpenVirBiCoin (ovbc) v3.3.12
 
 Network:
