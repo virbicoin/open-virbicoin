@@ -1,3 +1,14 @@
+## OpenVirBiCoin (ovbc) v3.3.12
+
+Network:
+* **Mainnet bootnodes updated** (`nodes` in the VirBiCoin chainspec). The
+  Oregon (8.231.239.110) and Mumbai (13.202.197.147) bootnodes were shut down
+  and are replaced by a new bootnode in Osaka (203.76.245.157). Tokyo
+  bootnode 1 is now listed only at its reserved IP 158.101.131.198; its old
+  ephemeral IP 140.238.40.136 no longer answers. Same list as go-virbicoin
+  v1.9.42. No consensus change: nodes that pass their own `--bootnodes` or
+  reserved peers do not need this release.
+
 ## OpenVirBiCoin (ovbc) v3.3.11
 
 Consensus:
