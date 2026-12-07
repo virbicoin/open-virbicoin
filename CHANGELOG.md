@@ -1,4 +1,4 @@
-## OpenVirBiCoin (ovbc) v3.3.14 (unreleased)
+## OpenVirBiCoin (ovbc) v3.3.14
 
 Consensus:
 * **Petersburg and Istanbul activate at Miche (block 6,300,000)**, the block
