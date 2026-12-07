@@ -1,3 +1,15 @@
+## OpenVirBiCoin (ovbc) v3.3.14 (unreleased)
+
+Platforms and CI:
+* The Check workflow now also runs the ethcore library tests
+  (`cargo test --locked -p ethcore --lib`). They include the checks that the
+  VirBiCoin fork IDs and the removal of the difficulty bomb at Miche match
+  go-virbicoin, and need no `ethereum/tests` submodule.
+
+Documentation:
+* Add a security policy (`SECURITY.md`): report vulnerabilities privately
+  through GitHub Security Advisories or to security@virbicoin.com.
+
 ## OpenVirBiCoin (ovbc) v3.3.13
 
 Network:

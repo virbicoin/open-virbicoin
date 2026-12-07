@@ -29,3 +29,14 @@ jobs:
           for spec in crates/ethcore/res/chainspec/*.json crates/ethcore/res/chainspec/test/*.json; do
             ./target/release/chainspec "$spec"
           done
+
+      # Run the VirBiCoin consensus/unit tests. ethcore's library unit tests
+      # include the cross-client parity checks ethereum::tests::virbicoin_* —
+      # the fork IDs and the Miche difficulty-bomb removal must match gvbc, or
+      # the two clients split the chain. Restricting to `-p ethcore --lib`
+      # avoids the ethereum/tests (json_tests) submodule, which only parity-rpc's
+      # tests need (they embed those fixtures at compile time); that is why
+      # `cargo test --all` is intentionally not run here. `--locked` keeps the
+      # pinned Cargo.lock, and rust-toolchain.toml pins Rust 1.75.0.
+      - name: Run consensus tests (ethcore lib, no json_tests submodule)
+        run: cargo test --locked -p ethcore --lib
