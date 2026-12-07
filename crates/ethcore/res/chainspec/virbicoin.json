@@ -48,12 +48,12 @@
 		"eip1014Transition": "0x0",
 		"eip1052Transition": "0x0",
 		"eip1283Transition": "0x0",
-		"eip1283DisableTransition": "0x5f5e100",
-		"eip1283ReenableTransition": "0x1dcd6500",
-		"eip1344Transition": "0x1dcd6500",
-		"eip1706Transition": "0x1dcd6500",
-		"eip1884Transition": "0x1dcd6500",
-		"eip2028Transition": "0x1dcd6500"
+		"eip1283DisableTransition": "0x602160",
+		"eip1283ReenableTransition": "0x602160",
+		"eip1344Transition": "0x602160",
+		"eip1706Transition": "0x602160",
+		"eip1884Transition": "0x602160",
+		"eip2028Transition": "0x602160"
 	},
 	"genesis": {
 		"seal": {
@@ -117,8 +117,8 @@
 					"0x0": {
 						"price": { "alt_bn128_const_operations": { "price": 500 } }
 					},
-					"0x1dcd6500": {
-						"info": "EIP-1108 transition at Istanbul (block 500000000)",
+					"0x602160": {
+						"info": "EIP-1108 transition at Istanbul (block 6300000, Miche)",
 						"price": { "alt_bn128_const_operations": { "price": 150 } }
 					}
 				}
@@ -131,8 +131,8 @@
 					"0x0": {
 						"price": { "alt_bn128_const_operations": { "price": 40000 } }
 					},
-					"0x1dcd6500": {
-						"info": "EIP-1108 transition at Istanbul (block 500000000)",
+					"0x602160": {
+						"info": "EIP-1108 transition at Istanbul (block 6300000, Miche)",
 						"price": { "alt_bn128_const_operations": { "price": 6000 } }
 					}
 				}
@@ -145,8 +145,8 @@
 					"0x0": {
 						"price": { "alt_bn128_pairing": { "base": 100000, "pair": 80000 } }
 					},
-					"0x1dcd6500": {
-						"info": "EIP-1108 transition at Istanbul (block 500000000)",
+					"0x602160": {
+						"info": "EIP-1108 transition at Istanbul (block 6300000, Miche)",
 						"price": { "alt_bn128_pairing": { "base": 45000, "pair": 34000 } }
 					}
 				}
@@ -155,7 +155,7 @@
 		"0x0000000000000000000000000000000000000009": {
 			"builtin": {
 				"name": "blake2_f",
-				"activate_at": "0x1dcd6500",
+				"activate_at": "0x602160",
 				"pricing": { "blake2_f": { "gas_per_round": 1 } }
 			}
 		},

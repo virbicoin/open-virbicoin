@@ -381,23 +381,14 @@ mod tests {
     use test_helpers::get_temp_state_db;
     use types::{view, views::BlockView};
 
+    /// Petersburg and Istanbul activate at Miche (6,300,000), so they add no fork block of their own.
     #[test]
     fn virbicoin_fork_blocks_match_gvbc() {
         let spec = new_virbicoin(&::std::env::temp_dir());
         let forks: Vec<_> = spec.hard_forks.into_iter().filter(|&n| n != 0).collect();
         assert_eq!(
             forks,
-            vec![
-                4_200_000,
-                6_300_000,
-                8_400_000,
-                10_500_000,
-                12_600_000,
-                14_700_000,
-                16_800_000,
-                100_000_000,
-                500_000_000
-            ]
+            vec![4_200_000, 6_300_000, 8_400_000, 10_500_000, 12_600_000, 14_700_000, 16_800_000]
         );
     }
 

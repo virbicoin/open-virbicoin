@@ -1,5 +1,24 @@
 ## OpenVirBiCoin (ovbc) v3.3.14 (unreleased)
 
+Consensus:
+* **Petersburg and Istanbul activate at Miche (block 6,300,000)**, the block
+  that already steps the reward down and removes the difficulty bomb. They
+  were placed at blocks 100,000,000 and 500,000,000 before, so they never
+  activated. From Miche on, contracts can use `CHAINID` (EIP-1344) and
+  `SELFBALANCE` (EIP-1884); `SLOAD`, `BALANCE` and `EXTCODEHASH` cost more
+  gas (EIP-1884), calldata costs less (EIP-2028), the `alt_bn128`
+  precompiles get cheaper (EIP-1108), the `BLAKE2F` precompile is added
+  (EIP-152) and `SSTORE` gas follows EIP-2200 instead of EIP-1283. A
+  contract whose fallback function reads storage with only the 2,300 gas
+  stipend may run out of gas after Miche. The same change is in go-virbicoin
+  v1.9.44.
+* **Every node must run this release, or a later one, before block
+  6,300,000.** v3.3.11 to v3.3.13 already know Miche, so their fork ID
+  (EIP-2124) keeps matching until block 100,000,000; they do not drop off
+  at the handshake. From 6,300,000 on they reject the first block with a
+  transaction that the new rules process differently, and stay on a chain of
+  their own.
+
 Platforms and CI:
 * The Check workflow now also runs the ethcore library tests
   (`cargo test --locked -p ethcore --lib`). They include the checks that the
