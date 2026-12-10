@@ -145,6 +145,29 @@ The data directory defaults to `~/.local/share/openvirbicoin` on Linux,
 **Note: understand the security implications of exposing an HTTP/WS RPC interface
 before enabling it on a public address.**
 
+### VirBiCoin Testnet
+
+`ovbc` also has the VirBiCoin Testnet built in (chain ID and network ID `3290`), a
+public proof-of-work test network whose coins have no value. It uses Ethash and the
+mainnet's block-reward schedule, with Petersburg and Istanbul active from block 1,000:
+
+```shell
+./ovbc --chain virbicoin-testnet
+```
+
+`--chain testnet` and `--chain vbc-testnet` are aliases (`testnet` no longer selects
+Görli; use `--chain goerli` for that). The testnet keeps its chain data apart, in
+`chains/virbicoin-testnet` under the base path, and starts from the same genesis block as
+`gvbc --testnet`
+(`0x653f32f8764deca7f0a4263f7cba4b6d5cb321a846e3af38b02b58610082c83c`). It uses the
+mainnet's default ports, so pick other ones (`--port`, `--jsonrpc-port`, `--ws-port`) to
+run both networks on one machine. There are no built-in testnet bootnodes yet: add a
+testnet peer with `--bootnodes <enode>`. Public services:
+
+* JSON-RPC endpoint: `https://testnet.virbicoin.com/rpc`
+* Block explorer: https://testnet.virbicoin.com
+* Faucet for test coins: https://testnet.virbicoin.com/faucet
+
 ## Release cycle
 
 Versions follow the go-ethereum / go-virbicoin unstable/stable cycle. The version

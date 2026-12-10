@@ -248,7 +248,7 @@ usage! {
 
             ARG arg_chain: (String) = "virbicoin", or |c: &Config| c.parity.as_ref()?.chain.clone(),
             "--chain=[CHAIN]",
-            "Specify the blockchain type. CHAIN may be either a JSON chain specification file or virbicoin, ethereum, poacore, xdai, volta, ewc, musicoin, ellaism, mix, callisto, morden, ropsten, kovan, rinkeby, goerli, poasokol, testnet, yolo3 or dev.",
+            "Specify the blockchain type. CHAIN may be either a JSON chain specification file or virbicoin, virbicoin-testnet (also testnet or vbc-testnet; VirBiCoin Testnet, chain ID 3290), ethereum, poacore, xdai, volta, ewc, musicoin, ellaism, mix, callisto, morden, ropsten, kovan, rinkeby, goerli, poasokol, yolo3 or dev.",
 
             ARG arg_keys_path: (String) = "$BASE/keys", or |c: &Config| c.parity.as_ref()?.keys_path.clone(),
             "--keys-path=[PATH]",

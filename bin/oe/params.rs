@@ -40,6 +40,7 @@ use crate::configuration;
 pub enum SpecType {
     Foundation,
     Virbicoin,
+    VirbicoinTestnet,
     Poanet,
     Xdai,
     Volta,
@@ -72,6 +73,7 @@ impl str::FromStr for SpecType {
         let spec = match s {
             "eth" | "ethereum" | "foundation" | "mainnet" => SpecType::Foundation,
             "virbicoin" | "vbc" => SpecType::Virbicoin,
+            "virbicoin-testnet" | "vbc-testnet" | "testnet" => SpecType::VirbicoinTestnet,
             "poanet" | "poacore" => SpecType::Poanet,
             "xdai" => SpecType::Xdai,
             "volta" => SpecType::Volta,
@@ -84,7 +86,7 @@ impl str::FromStr for SpecType {
             "ropsten" => SpecType::Ropsten,
             "kovan" => SpecType::Kovan,
             "rinkeby" => SpecType::Rinkeby,
-            "goerli" | "görli" | "testnet" => SpecType::Goerli,
+            "goerli" | "görli" => SpecType::Goerli,
             "sokol" | "poasokol" => SpecType::Sokol,
             "yolo3" => SpecType::Yolo3,
             "dev" => SpecType::Dev,
@@ -99,6 +101,7 @@ impl fmt::Display for SpecType {
         f.write_str(match *self {
             SpecType::Foundation => "foundation",
             SpecType::Virbicoin => "virbicoin",
+            SpecType::VirbicoinTestnet => "virbicoin-testnet",
             SpecType::Poanet => "poanet",
             SpecType::Xdai => "xdai",
             SpecType::Volta => "volta",
@@ -126,6 +129,7 @@ impl SpecType {
         match *self {
             SpecType::Foundation => Ok(ethereum::new_foundation(params)),
             SpecType::Virbicoin => Ok(ethereum::new_virbicoin(params)),
+            SpecType::VirbicoinTestnet => Ok(ethereum::new_virbicoin_testnet(params)),
             SpecType::Poanet => Ok(ethereum::new_poanet(params)),
             SpecType::Xdai => Ok(ethereum::new_xdai(params)),
             SpecType::Volta => Ok(ethereum::new_volta(params)),
@@ -405,19 +409,28 @@ mod tests {
         assert_eq!(SpecType::Rinkeby, "rinkeby".parse().unwrap());
         assert_eq!(SpecType::Goerli, "goerli".parse().unwrap());
         assert_eq!(SpecType::Goerli, "görli".parse().unwrap());
-        assert_eq!(SpecType::Goerli, "testnet".parse().unwrap());
+        assert_eq!(SpecType::VirbicoinTestnet, "testnet".parse().unwrap());
+        assert_eq!(
+            SpecType::VirbicoinTestnet,
+            "virbicoin-testnet".parse().unwrap()
+        );
+        assert_eq!(SpecType::VirbicoinTestnet, "vbc-testnet".parse().unwrap());
         assert_eq!(SpecType::Sokol, "sokol".parse().unwrap());
         assert_eq!(SpecType::Sokol, "poasokol".parse().unwrap());
     }
 
     #[test]
     fn test_spec_type_default() {
-        assert_eq!(SpecType::Foundation, SpecType::default());
+        assert_eq!(SpecType::Virbicoin, SpecType::default());
     }
 
     #[test]
     fn test_spec_type_display() {
         assert_eq!(format!("{}", SpecType::Foundation), "foundation");
+        assert_eq!(
+            format!("{}", SpecType::VirbicoinTestnet),
+            "virbicoin-testnet"
+        );
         assert_eq!(format!("{}", SpecType::Poanet), "poanet");
         assert_eq!(format!("{}", SpecType::Xdai), "xdai");
         assert_eq!(format!("{}", SpecType::Volta), "volta");

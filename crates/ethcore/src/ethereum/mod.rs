@@ -58,6 +58,14 @@ pub fn new_virbicoin<'a, T: Into<SpecParams<'a>>>(params: T) -> Spec {
     )
 }
 
+/// Create a new VirBiCoin Testnet (chain ID 3290) chain spec.
+pub fn new_virbicoin_testnet<'a, T: Into<SpecParams<'a>>>(params: T) -> Spec {
+    load(
+        params.into(),
+        include_bytes!("../../res/chainspec/virbicoin-testnet.json"),
+    )
+}
+
 /// Create a new POA Network mainnet chain spec.
 pub fn new_poanet<'a, T: Into<SpecParams<'a>>>(params: T) -> Spec {
     load(
@@ -390,6 +398,31 @@ mod tests {
             forks,
             vec![4_200_000, 6_300_000, 8_400_000, 10_500_000, 12_600_000, 14_700_000, 16_800_000]
         );
+    }
+
+    /// The built-in VirBiCoin Testnet must start from the same genesis block as `gvbc --testnet`
+    /// (core.DefaultTestnetGenesisBlock in go-virbicoin), or the two clients cannot peer.
+    #[test]
+    fn virbicoin_testnet_genesis_hash_matches_gvbc() {
+        let spec = new_virbicoin_testnet(&::std::env::temp_dir());
+        assert_eq!(spec.chain_id(), 3290);
+        assert_eq!(spec.network_id(), 3290);
+        assert_eq!(spec.data_dir, "virbicoin-testnet");
+        assert_eq!(
+            spec.genesis_header().hash(),
+            H256::from_str("653f32f8764deca7f0a4263f7cba4b6d5cb321a846e3af38b02b58610082c83c")
+                .unwrap()
+        );
+    }
+
+    /// The testnet counts no reward steps in its fork ID (only chain 329 does), so its only fork
+    /// block is Petersburg + Istanbul at 1,000, the same list go-virbicoin gathers from its
+    /// testnet ChainConfig.
+    #[test]
+    fn virbicoin_testnet_fork_blocks_match_gvbc() {
+        let spec = new_virbicoin_testnet(&::std::env::temp_dir());
+        let forks: Vec<_> = spec.hard_forks.into_iter().filter(|&n| n != 0).collect();
+        assert_eq!(forks, vec![1_000]);
     }
 
     /// The Miche fork (block 6,300,000) removes the difficulty bomb: up to its last block the

@@ -1,0 +1,161 @@
+{
+	"name": "VirBiCoin Testnet",
+	"dataDir": "virbicoin-testnet",
+	"engine": {
+		"Ethash": {
+			"params": {
+				"minimumDifficulty": "0x20000",
+				"difficultyBoundDivisor": "0x200",
+				"durationLimit": "0xc",
+				"blockReward": {
+					"0x0": "0x6f05b59d3b200000",
+					"0x401640": "0x6124fee993bc0000",
+					"0x602160": "0x53444835ec580000",
+					"0x802c80": "0x4563918244f40000",
+					"0xa037a0": "0x3782dace9d900000",
+					"0xc042c0": "0x29a2241af62c0000",
+					"0xe04de0": "0x1bc16d674ec80000",
+					"0x1005900": "0xde0b6b3a7640000"
+				},
+				"homesteadTransition": "0x0",
+				"eip100bTransition": "0x0",
+				"difficultyBombDelays": {
+					"0x0": "0x4c4b40"
+				}
+			}
+		}
+	},
+	"params": {
+		"gasLimitBoundDivisor": "0x400",
+		"accountStartNonce": "0x0",
+		"maximumExtraDataSize": "0x20",
+		"minGasLimit": "0x1388",
+		"networkID": "0xcda",
+		"chainID": "0xcda",
+		"maxCodeSize": "0x6000",
+		"maxCodeSizeTransition": "0x0",
+		"eip150Transition": "0x0",
+		"eip155Transition": "0x0",
+		"eip160Transition": "0x0",
+		"eip161abcTransition": "0x0",
+		"eip161dTransition": "0x0",
+		"eip140Transition": "0x0",
+		"eip211Transition": "0x0",
+		"eip214Transition": "0x0",
+		"eip658Transition": "0x0",
+		"eip145Transition": "0x0",
+		"eip1014Transition": "0x0",
+		"eip1052Transition": "0x0",
+		"eip1283Transition": "0x0",
+		"eip1283DisableTransition": "0x3e8",
+		"eip1283ReenableTransition": "0x3e8",
+		"eip1344Transition": "0x3e8",
+		"eip1706Transition": "0x3e8",
+		"eip1884Transition": "0x3e8",
+		"eip2028Transition": "0x3e8"
+	},
+	"genesis": {
+		"seal": {
+			"ethereum": {
+				"nonce": "0x0000000000003290",
+				"mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+			}
+		},
+		"difficulty": "0x20000",
+		"author": "0x0000000000000000000000000000000000000000",
+		"timestamp": "0x6b15f700",
+		"parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+		"extraData": "0x5669724269436f696e20546573746e6574",
+		"gasLimit": "0x7a1200"
+	},
+	"nodes": [],
+	"accounts": {
+		"0x0000000000000000000000000000000000000001": {
+			"builtin": {
+				"name": "ecrecover",
+				"pricing": { "linear": { "base": 3000, "word": 0 } }
+			}
+		},
+		"0x0000000000000000000000000000000000000002": {
+			"builtin": {
+				"name": "sha256",
+				"pricing": { "linear": { "base": 60, "word": 12 } }
+			}
+		},
+		"0x0000000000000000000000000000000000000003": {
+			"builtin": {
+				"name": "ripemd160",
+				"pricing": { "linear": { "base": 600, "word": 120 } }
+			}
+		},
+		"0x0000000000000000000000000000000000000004": {
+			"builtin": {
+				"name": "identity",
+				"pricing": { "linear": { "base": 15, "word": 3 } }
+			}
+		},
+		"0x0000000000000000000000000000000000000005": {
+			"builtin": {
+				"name": "modexp",
+				"pricing": {
+					"0x0": {
+						"info": "EIP-198: Big integer modular exponentiation. Byzantium hardfork (block 0)",
+						"price": { "modexp": { "divisor": 20 } }
+					}
+				}
+			}
+		},
+		"0x0000000000000000000000000000000000000006": {
+			"builtin": {
+				"name": "alt_bn128_add",
+				"pricing": {
+					"0x0": {
+						"price": { "alt_bn128_const_operations": { "price": 500 } }
+					},
+					"0x3e8": {
+						"info": "EIP-1108 transition at Istanbul (block 1000)",
+						"price": { "alt_bn128_const_operations": { "price": 150 } }
+					}
+				}
+			}
+		},
+		"0x0000000000000000000000000000000000000007": {
+			"builtin": {
+				"name": "alt_bn128_mul",
+				"pricing": {
+					"0x0": {
+						"price": { "alt_bn128_const_operations": { "price": 40000 } }
+					},
+					"0x3e8": {
+						"info": "EIP-1108 transition at Istanbul (block 1000)",
+						"price": { "alt_bn128_const_operations": { "price": 6000 } }
+					}
+				}
+			}
+		},
+		"0x0000000000000000000000000000000000000008": {
+			"builtin": {
+				"name": "alt_bn128_pairing",
+				"pricing": {
+					"0x0": {
+						"price": { "alt_bn128_pairing": { "base": 100000, "pair": 80000 } }
+					},
+					"0x3e8": {
+						"info": "EIP-1108 transition at Istanbul (block 1000)",
+						"price": { "alt_bn128_pairing": { "base": 45000, "pair": 34000 } }
+					}
+				}
+			}
+		},
+		"0x0000000000000000000000000000000000000009": {
+			"builtin": {
+				"name": "blake2_f",
+				"activate_at": "0x3e8",
+				"pricing": { "blake2_f": { "gas_per_round": 1 } }
+			}
+		},
+		"0x20832b8b6ad8c20b344b877b12d2d02dec846f56": {
+			"balance": "0xd3c21bcecceda1000000"
+		}
+	}
+}

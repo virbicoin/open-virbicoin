@@ -1,3 +1,16 @@
+## OpenVirBiCoin (ovbc) v3.3.15 (unreleased)
+
+Network:
+* **Built-in VirBiCoin Testnet (chain ID 3290)**: `--chain virbicoin-testnet`,
+  or its aliases `testnet` and `vbc-testnet`. The new chainspec
+  (`virbicoin-testnet.json`) is the public testnet's: genesis block
+  `0x653f32f8…82c83c`, Petersburg and Istanbul at block 1,000, and no
+  built-in bootnodes yet (pass `--bootnodes`). Its fork ID matches
+  go-virbicoin's `gvbc --testnet`; the tests
+  `ethereum::tests::virbicoin_testnet_*` pin the genesis hash and the fork
+  list. No change for the mainnet.
+* **`--chain testnet` no longer selects Görli**; use `--chain goerli`.
+
 ## OpenVirBiCoin (ovbc) v3.3.14
 
 Consensus:
