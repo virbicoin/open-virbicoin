@@ -1172,11 +1172,9 @@ where
     }
 
     fn transaction_receipt(&self, hash: H256) -> BoxFuture<Option<Receipt>> {
-        let best_block = self.client.chain_info().best_block_number;
-        if let Some(receipt) = self.miner.pending_receipt(best_block, &hash) {
-            return Box::new(future::ok(Some(receipt.into())));
-        }
-
+        // Only a mined transaction has a receipt, as in Gvbc. A receipt from the pending block
+        // has no block hash or number, and clients that wait for a receipt (ethers v6
+        // `tx.wait()`) fail on it, so a transaction that is not in a block yet gets null.
         let receipt = self.client.transaction_receipt(TransactionId::Hash(hash));
         let result = Ok(receipt.map(Into::into))
             .and_then(errors::check_block_gap(&*self.client, self.options));

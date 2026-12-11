@@ -11,6 +11,15 @@ Network:
   list. No change for the mainnet.
 * **`--chain testnet` no longer selects Görli**; use `--chain goerli`.
 
+RPC:
+* **`eth_getTransactionReceipt` returns `null` until the transaction is
+  mined**, as go-virbicoin does. For a transaction that was only in the
+  node's pending block (one just sent through its own RPC goes there at
+  once), Ovbc answered with a receipt whose `blockHash` and `blockNumber`
+  were `null`, and clients that wait for a receipt failed on it: ethers v6
+  `tx.wait()` throws "invalid value for value.blockHash". Receipts of mined
+  transactions are unchanged.
+
 ## OpenVirBiCoin (ovbc) v3.3.14
 
 Consensus:

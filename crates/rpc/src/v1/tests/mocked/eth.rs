@@ -1271,8 +1271,10 @@ fn rpc_eth_transaction_receipt_null() {
     );
 }
 
+// A transaction that is only in the pending block has no receipt yet (as in Gvbc): the pending
+// receipt has no block hash, and ethers v6 `tx.wait()` failed on it.
 #[test]
-fn rpc_eth_pending_receipt() {
+fn rpc_eth_pending_receipt_is_null() {
     let pending = RichReceipt {
         from: H160::from_str("b60e8dd61c5d32be8058bb8eb970870f07233155").unwrap(),
         to: Some(H160::from_str("d46e8dd67c5d32be8058bb8eb970870f07244567").unwrap()),
@@ -1300,7 +1302,7 @@ fn rpc_eth_pending_receipt() {
 		"params": ["0xb903239f8543d04b5dc1ba6579132b143087c68db1b2168786408fcbce568238"],
 		"id": 1
 	}"#;
-    let response = r#"{"jsonrpc":"2.0","result":{"blockHash":null,"blockNumber":null,"contractAddress":null,"cumulativeGasUsed":"0x20","effectiveGasPrice":"0x0","from":"0xb60e8dd61c5d32be8058bb8eb970870f07233155","gasUsed":"0x10","logs":[],"logsBloom":"0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","to":"0xd46e8dd67c5d32be8058bb8eb970870f07244567","transactionHash":"0xb903239f8543d04b5dc1ba6579132b143087c68db1b2168786408fcbce568238","transactionIndex":"0x0","type":"0x0"},"id":1}"#;
+    let response = r#"{"jsonrpc":"2.0","result":null,"id":1}"#;
     assert_eq!(
         tester.io.handle_request_sync(request),
         Some(response.to_owned())
