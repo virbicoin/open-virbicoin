@@ -1,4 +1,4 @@
-## OpenVirBiCoin (ovbc) v3.3.15 (unreleased)
+## OpenVirBiCoin (ovbc) v3.3.15
 
 Network:
 * **Built-in VirBiCoin Testnet (chain ID 3290)**: `--chain virbicoin-testnet`,
