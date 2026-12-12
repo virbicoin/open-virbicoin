@@ -200,6 +200,14 @@ build/release.sh
 build/release.sh --dry-run
 ```
 
+The script changes nothing unless `main` is exactly `origin/main`, the tag
+does not exist yet (locally or on GitHub), the version is the same in
+`Cargo.toml` and `crates/util/version/Cargo.toml`, and the CHANGELOG entry is
+final; a dry run warns about each check a real run would stop at. It signs its
+commits and creates a signed, annotated tag (`git tag -s`), so git needs a GPG
+key it can sign with. The tag and `release/X.Y` are pushed together, and
+nothing is force-pushed: a published tag never moves.
+
 The release binaries themselves are produced by the GitHub Actions workflow
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)) when the
 `vX.Y.Z` tag is pushed. Releases are created as drafts; review and publish them

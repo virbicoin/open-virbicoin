@@ -1,3 +1,20 @@
+## OpenVirBiCoin (ovbc) v3.3.18 (unreleased)
+
+Release process:
+* `build/release.sh` stops before changing anything when `main` is not
+  exactly `origin/main` or the release tag already exists, locally or on
+  GitHub. It no longer moves a tag or force-pushes: the tag is a signed,
+  annotated tag (`git tag -s`) pushed together with `release/X.Y`
+  (`--atomic`), and the commits it makes are signed.
+* It deletes a stale draft release before the tag push starts the release
+  workflow, not after it, and stops when the GitHub API answers with an
+  error. The token reaches curl on stdin instead of on its command line.
+* It also stops when the version differs between `Cargo.toml` and
+  `crates/util/version/Cargo.toml`, when a third crate in `Cargo.lock` has
+  the same version (the bump of `main` would rewrite it), on any argument
+  other than `--dry-run`, and when merging `main` into `release/X.Y` fails,
+  in which case it undoes the merge instead of leaving it half done.
+
 ## OpenVirBiCoin (ovbc) v3.3.17
 
 No functional change from v3.3.15; only the version number is new. Ovbc and
