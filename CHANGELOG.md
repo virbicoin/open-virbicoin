@@ -1,3 +1,18 @@
+## OpenVirBiCoin (ovbc) v3.3.17
+
+No functional change from v3.3.15; only the version number is new. Ovbc and
+go-virbicoin are released together with the same last digit, and
+go-virbicoin's release is v1.10.27, so v3.3.16 is skipped.
+
+Network:
+* **Ovbc links Gvbc 1.10 and Gvbc 1.9 nodes.** go-virbicoin v1.10.27 speaks
+  eth/66 and eth/67 and Gvbc 1.9.x speaks eth/64 and eth/65, so the two
+  cannot peer with each other. Ovbc speaks eth/63 to eth/66, peers with both
+  and passes blocks and transactions between them. On the public testnet
+  (chain ID 3290), Gvbc v1.10.27-unstable and Ovbc have run side by side
+  since 2026-12-12. Ovbc does not serve snap sync, which is why
+  go-virbicoin v1.10 keeps `full` as its default sync mode.
+
 ## OpenVirBiCoin (ovbc) v3.3.15
 
 Network:
