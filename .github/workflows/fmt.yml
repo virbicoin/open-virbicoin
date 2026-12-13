@@ -2,16 +2,19 @@ name: rustfmt
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   fmt:
     name: Rustfmt
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # rust-toolchain.toml pins 1.75.0 (with rustfmt) for this repository, so
       # install that toolchain rather than an unused `stable`.
-      - uses: dtolnay/rust-toolchain@1.75.0
+      - uses: dtolnay/rust-toolchain@89c88aeb832d3df91903ce75ed869877ceb93be8 # 1.75.0
         with:
           components: rustfmt
 

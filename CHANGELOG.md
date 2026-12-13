@@ -14,6 +14,12 @@ Release process:
   the same version (the bump of `main` would rewrite it), on any argument
   other than `--dry-run`, and when merging `main` into `release/X.Y` fails,
   in which case it undoes the merge instead of leaving it half done.
+* The release workflow builds a release only from a signed, annotated tag
+  whose commit is on `main` or on the tag's `release/X.Y` branch; any other
+  tag stops before the build. Only the job that creates the draft release has
+  write access to the repository; the build jobs are read-only.
+* Every workflow pins the actions it uses to a commit instead of a movable
+  tag, and starts from a read-only token.
 
 ## OpenVirBiCoin (ovbc) v3.3.17
 

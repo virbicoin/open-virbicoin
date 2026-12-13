@@ -210,7 +210,9 @@ nothing is force-pushed: a published tag never moves.
 
 The release binaries themselves are produced by the GitHub Actions workflow
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)) when the
-`vX.Y.Z` tag is pushed. Releases are created as drafts; review and publish them
+`vX.Y.Z` tag is pushed. The workflow first checks the tag and builds a release
+only from a signed, annotated tag whose commit is on `main` or on the tag's
+`release/X.Y` branch. Releases are created as drafts; review and publish them
 from the Releases page.
 
 ## Testing
