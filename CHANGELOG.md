@@ -21,6 +21,18 @@ Release process:
 * Every workflow pins the actions it uses to a commit instead of a movable
   tag, and starts from a read-only token.
 
+Tests:
+* **Shared reward vectors for the Quiche fork.** The new test
+  `ethereum::tests::virbicoin_quiche_reward_vectors` closes blocks just
+  before, at and just after block 4,200,000 (8 to 7 VBC) with zero, one and
+  two uncles, among them uncles mined before the fork and included after it,
+  and compares the balance of the miner and of each uncle's miner to the wei
+  with `crates/ethcore/res/virbicoin/quiche_reward_vectors.json`. It runs on
+  the mainnet and on the testnet chainspec. The amounts in the file were
+  computed from the written rule, not taken from a client, and the same file
+  is tested by go-virbicoin (v1.10 and v1.9), vbc-pool and vbc-explorer; each
+  test pins the file's SHA-256. Consensus code is unchanged.
+
 ## OpenVirBiCoin (ovbc) v3.3.17
 
 No functional change from v3.3.15; only the version number is new. Ovbc and

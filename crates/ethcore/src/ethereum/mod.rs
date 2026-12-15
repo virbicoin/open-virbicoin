@@ -470,6 +470,110 @@ mod tests {
         }
     }
 
+    /// The reward vectors around the Quiche fork (block 4,200,000: 8 -> 7 VBC). go-virbicoin,
+    /// vbc-pool and vbc-explorer test the same file; its amounts come from the written rule, not
+    /// from a client, and the pinned hash keeps this copy the same as theirs. Every case is a
+    /// block opened at its mainnet height on top of the genesis state and closed with its uncles:
+    /// the balances afterwards are the rewards. The mainnet and the testnet spec each carry their
+    /// own reward table, so both go through.
+    #[test]
+    fn virbicoin_quiche_reward_vectors() {
+        use block::OpenBlock;
+        use crypto::digest;
+        use rustc_hex::ToHex;
+        use std::sync::Arc;
+        use types::header::Header;
+
+        let raw = include_str!("../../res/virbicoin/quiche_reward_vectors.json");
+        let sum: String = digest::sha256(raw.as_bytes()).to_hex();
+        assert_eq!(
+            sum, "05025d487101ad54472b6938bf8ee37e89593e6bbb242d692e30344370c8ba39",
+            "res/virbicoin/quiche_reward_vectors.json is not the shared file"
+        );
+        let vectors: serde_json::Value = serde_json::from_str(raw).unwrap();
+        let wei = |v: &serde_json::Value| U256::from_dec_str(v.as_str().unwrap()).unwrap();
+        let fork_block = vectors["forkBlock"].as_u64().unwrap();
+        let cases = vectors["cases"].as_array().unwrap();
+        assert!(!cases.is_empty());
+
+        let mainnet = new_virbicoin(&::std::env::temp_dir());
+        assert_eq!(mainnet.chain_id(), vectors["chainId"].as_u64().unwrap());
+        // the fork ID counts the same block
+        assert!(mainnet.hard_forks.contains(&fork_block));
+
+        let miner = H160::from_low_u64_be(0xa0);
+        for spec in vec![mainnet, new_virbicoin_testnet(&::std::env::temp_dir())] {
+            let chain = spec.chain_id();
+            for case in cases {
+                let name = case["name"].as_str().unwrap();
+                let number = case["block"].as_u64().unwrap();
+                let uncles = case["uncles"].as_array().unwrap();
+                let uncle_wei = case["uncleWei"].as_array().unwrap();
+                assert_eq!(uncles.len(), uncle_wei.len(), "{}", name);
+
+                let mut parent = spec.genesis_header();
+                parent.set_number(number - 1);
+                let db = spec
+                    .ensure_db_good(get_temp_state_db(), &Default::default())
+                    .unwrap();
+                let mut block = OpenBlock::new(
+                    &*spec.engine,
+                    Default::default(),
+                    false,
+                    db,
+                    &parent,
+                    Arc::new(vec![parent.hash()]),
+                    miner,
+                    (3141562.into(), 31415620.into()),
+                    vec![],
+                    false,
+                    None,
+                )
+                .unwrap();
+                let mut uncle_miners = Vec::new();
+                for (i, height) in uncles.iter().enumerate() {
+                    let mut uncle = Header::new();
+                    uncle.set_number(height.as_u64().unwrap());
+                    uncle.set_author(H160::from_low_u64_be(0xb0 + i as u64));
+                    uncle_miners.push(*uncle.author());
+                    block.push_uncle(uncle).unwrap();
+                }
+                let block = block.close().unwrap();
+
+                let mut issued = block.state.balance(&miner).unwrap();
+                assert_eq!(
+                    issued,
+                    wei(&case["minerWei"]),
+                    "chain {}, {}: the miner of block {}",
+                    chain,
+                    name,
+                    number
+                );
+                for (i, uncle_miner) in uncle_miners.iter().enumerate() {
+                    let got = block.state.balance(uncle_miner).unwrap();
+                    assert_eq!(
+                        got,
+                        wei(&uncle_wei[i]),
+                        "chain {}, {}: the miner of uncle {} in block {}",
+                        chain,
+                        name,
+                        uncles[i],
+                        number
+                    );
+                    issued = issued + got;
+                }
+                assert_eq!(
+                    issued,
+                    wei(&case["issuedWei"]),
+                    "chain {}, {}: block {} issues",
+                    chain,
+                    name,
+                    number
+                );
+            }
+        }
+    }
+
     #[test]
     fn ensure_db_good() {
         let spec = new_morden(&::std::env::temp_dir());
