@@ -1,4 +1,22 @@
-## OpenVirBiCoin (ovbc) v3.3.18 (unreleased)
+## OpenVirBiCoin (ovbc) v3.3.18
+
+This release pairs with go-virbicoin v1.10.28. Consensus code is unchanged.
+
+Mining:
+* **A mining pool that missed new work is told again within about a minute.**
+  With `--notify-work`, and with the built-in stratum server, Ovbc announced
+  new work only once: when a new block or a transaction sent through the node
+  itself arrived. If that one message was lost, the pool's miners stayed on an
+  already mined block, and Ovbc said nothing more until the next block. When
+  such a pool has most of the hash rate, there is no next block and the chain
+  stands still. Now Ovbc makes new work, with a new timestamp and difficulty,
+  whenever the last one is 60 seconds old, and announces it. Solutions of the
+  work before it are still accepted.
+* **The first work is announced within seconds after the start.** Before,
+  Ovbc waited for the next block, so restarting the node did not help a chain
+  that stood still.
+* Pools that ask for work with `eth_getWork` do not need this change.
+  go-virbicoin has the same fix in v1.10.28 and v1.9.46.
 
 Release process:
 * `build/release.sh` stops before changing anything when `main` is not
@@ -31,7 +49,8 @@ Tests:
   the mainnet and on the testnet chainspec. The amounts in the file were
   computed from the written rule, not taken from a client, and the same file
   is tested by go-virbicoin (v1.10 and v1.9), vbc-pool and vbc-explorer; each
-  test pins the file's SHA-256. Consensus code is unchanged.
+  test pins the file's SHA-256.
+* The Check workflow runs the tests of the work notifications too.
 
 ## OpenVirBiCoin (ovbc) v3.3.17
 

@@ -40,6 +40,8 @@ jobs:
       # avoids the ethereum/tests (json_tests) submodule, which only parity-rpc's
       # tests need (they embed those fixtures at compile time); that is why
       # `cargo test --all` is intentionally not run here. `--locked` keeps the
-      # pinned Cargo.lock, and rust-toolchain.toml pins Rust 1.75.0.
+      # pinned Cargo.lock, and rust-toolchain.toml pins Rust 1.75.0. The feature
+      # is one that the client is built with: it adds the tests of the work
+      # notifications (`--notify-work`).
       - name: Run consensus tests (ethcore lib, no json_tests submodule)
-        run: cargo test --locked -p ethcore --lib
+        run: cargo test --locked -p ethcore --lib --features ethcore/work-notify

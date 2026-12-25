@@ -1432,8 +1432,20 @@ impl Client {
     // TODO: manage by real events.
     pub fn tick(&self, prevent_sleep: bool) {
         self.check_garbage();
+        // `prevent_sleep` is set while a snapshot is being restored: no work then either.
         if !prevent_sleep {
             self.check_snooze();
+            #[cfg(feature = "work-notify")]
+            self.renew_work();
+        }
+    }
+
+    #[cfg(feature = "work-notify")]
+    fn renew_work(&self) {
+        // Not during an import, which makes new work itself. The lock also keeps `restore_db`
+        // from replacing the database meanwhile.
+        if let Some(_import_lock) = self.importer.import_lock.try_lock() {
+            self.importer.miner.renew_work(self);
         }
     }
 

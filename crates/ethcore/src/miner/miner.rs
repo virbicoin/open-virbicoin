@@ -18,7 +18,7 @@ use std::{
     cmp,
     collections::{BTreeMap, BTreeSet, HashSet},
     sync::Arc,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 use ansi_term::Colour;
@@ -122,6 +122,13 @@ const DEFAULT_MINIMAL_GAS_PRICE: u64 = 20_000_000_000;
 /// This is an optimization that prevents traversing the entire pool
 /// in case we have only a fraction of available block gas limit left.
 const MAX_SKIPPED_TRANSACTIONS: usize = 128;
+
+/// The age in seconds at which work is made again, with a new timestamp and difficulty.
+///
+/// Listeners (remote work notifications and stratum) are told about new work only once. If that
+/// message is lost, the miners stay on a block that already exists, and nothing else would tell
+/// them until another block or a transaction of our own arrives.
+const MAX_WORK_AGE: u64 = 60;
 
 /// Configures the behaviour of the miner.
 #[derive(Debug, PartialEq)]
@@ -233,6 +240,15 @@ struct SealingWork {
     next_mandatory_reseal: Instant,
     // block number when sealing work was last requested
     last_request: Option<u64>,
+}
+
+/// Is this work so old that it has to be made again?
+fn is_old(work: &ClosedBlock) -> bool {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    now.saturating_sub(work.header.timestamp()) >= MAX_WORK_AGE
 }
 
 impl SealingWork {
@@ -464,10 +480,10 @@ impl Miner {
             //   duplicate, re-open and push any new transactions.
             //   if at least one was pushed successfully, close and enqueue new ClosedBlock;
             //   otherwise, leave everything alone.
-            // otherwise, author a fresh block.
+            // otherwise, or if it is old, author a fresh block.
             match sealing
                 .queue
-                .get_pending_if(|b| b.header.parent_hash() == &best_hash)
+                .get_pending_if(|b| b.header.parent_hash() == &best_hash && !is_old(b))
             {
                 Some(old_block) => {
                     trace!(target: "miner", "prepare_block: Already have previous work; updating and returning");
@@ -939,6 +955,32 @@ impl Miner {
         }
 
         preparation_status
+    }
+
+    /// Make new work for the listeners if they have none yet or it is old.
+    ///
+    /// Only for engines with external sealing: another one could import its own block here, and
+    /// the caller holds the client's import lock.
+    #[cfg(feature = "work-notify")]
+    pub fn renew_work<C>(&self, chain: &C)
+    where
+        C: BlockChain + CallContract + BlockProducer + SealedBlockImporter + Nonce + Sync,
+    {
+        if self.listeners.read().is_empty() || self.engine.sealing_state() != SealingState::External
+        {
+            return;
+        }
+
+        let last_is_old = self
+            .sealing
+            .lock()
+            .queue
+            .peek_last_ref()
+            .map_or(true, is_old);
+        if last_is_old {
+            trace!(target: "miner", "renew_work: making new work");
+            self.update_sealing(chain, ForceUpdateSealing::No);
+        }
     }
 
     /// Prepare pending block, check whether sealing is needed, and then update sealing.
@@ -2130,6 +2172,51 @@ mod tests {
         miner.update_sealing(&*client, ForceUpdateSealing::No);
 
         assert!(miner.is_currently_sealing());
+    }
+
+    #[cfg(feature = "work-notify")]
+    #[test]
+    fn should_renew_old_work_for_listeners() {
+        struct Listener(Arc<Mutex<Vec<H256>>>);
+
+        impl NotifyWork for Listener {
+            fn notify(&self, pow_hash: H256, _difficulty: U256, _number: u64) {
+                self.0.lock().push(pow_hash);
+            }
+        }
+
+        let client = generate_dummy_client(2);
+        let miner = client.miner();
+        let notified = Arc::new(Mutex::new(Vec::new()));
+        miner.add_work_listener(Box::new(Listener(notified.clone())));
+
+        // No work while a snapshot is being restored.
+        client.tick(true);
+        assert_eq!(notified.lock().len(), 0);
+
+        // There is no new block, but the first work comes, and once as long as it is fresh.
+        client.tick(false);
+        client.tick(false);
+        assert_eq!(notified.lock().len(), 1);
+
+        // Pretend that the work was made a minute ago.
+        let old_work = {
+            let mut sealing = miner.sealing.lock();
+            let work = sealing.queue.peek_last_ref().unwrap().clone();
+            let mut work = work.reopen(&*miner.engine);
+            let timestamp = work.header.timestamp() - MAX_WORK_AGE;
+            work.set_timestamp(timestamp);
+            sealing.queue.set_pending(work.close().unwrap());
+            sealing.queue.use_last_ref().unwrap().header.hash()
+        };
+        client.tick(false);
+        client.tick(false);
+        assert_eq!(notified.lock().len(), 2);
+        assert_ne!(notified.lock()[1], old_work);
+        assert!(!is_old(miner.sealing.lock().queue.peek_last_ref().unwrap()));
+
+        // A solution of the old work is still good.
+        assert!(miner.submit_seal(old_work, vec![]).is_ok());
     }
 
     #[test]
