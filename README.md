@@ -156,7 +156,9 @@ mainnet's block-reward schedule, with Petersburg and Istanbul active from block 
 ```
 
 `--chain testnet` and `--chain vbc-testnet` are aliases (`testnet` no longer selects
-Görli; use `--chain goerli` for that). The testnet keeps its chain data apart, in
+Görli; use `--chain goerli` for that). In the same way, `--chain mainnet` selects VirBiCoin
+(the default) and no longer Ethereum (use `--chain ethereum` for that). The testnet keeps its
+chain data apart, in
 `chains/virbicoin-testnet` under the base path, and starts from the same genesis block as
 `gvbc --testnet`
 (`0x653f32f8764deca7f0a4263f7cba4b6d5cb321a846e3af38b02b58610082c83c`). It uses the

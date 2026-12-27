@@ -1488,7 +1488,7 @@ mod tests {
                 WsConfiguration {
                     enabled: true,
                     interface: "127.0.0.1".into(),
-                    port: 8546,
+                    port: 8330,
                     apis: ApiSet::UnsafeContext,
                     origins: Some(vec![
                         "parity://*".into(),
@@ -1518,6 +1518,7 @@ mod tests {
         assert_eq!(
             conf.ws_config().unwrap(),
             WsConfiguration {
+                port: 8330,
                 max_connections: 1,
                 ..Default::default()
             }
@@ -1541,22 +1542,33 @@ mod tests {
             miner_options: Default::default(),
             gas_price_percentile: 50,
             poll_lifetime: 60,
-            ws_conf: Default::default(),
-            http_conf: Default::default(),
+            ws_conf: WsConfiguration {
+                port: 8330,
+                ..Default::default()
+            },
+            http_conf: HttpConfiguration {
+                port: 8329,
+                ..Default::default()
+            },
             ipc_conf: Default::default(),
             net_conf: default_network_config(),
             network_id: None,
             warp_sync: true,
             warp_barrier: None,
             acc_conf: Default::default(),
-            gas_pricer_conf: Default::default(),
+            gas_pricer_conf: GasPricerConfig::Fixed(U256::zero()),
             miner_extras: Default::default(),
             mode: Default::default(),
             tracing: Default::default(),
             compaction: Default::default(),
             vm_type: Default::default(),
             experimental_rpcs: false,
-            net_settings: Default::default(),
+            net_settings: NetworkSettings {
+                chain: "virbicoin".into(),
+                network_port: 28329,
+                rpc_port: 8329,
+                ..Default::default()
+            },
             secretstore_conf: Default::default(),
             name: "".into(),
             custom_bootnodes: false,
@@ -1625,10 +1637,10 @@ mod tests {
                 name: "testname".to_owned(),
                 chain: "goerli".to_owned(),
                 is_dev_chain: false,
-                network_port: 30303,
+                network_port: 28329,
                 rpc_enabled: true,
                 rpc_interface: "127.0.0.1".to_owned(),
-                rpc_port: 8545,
+                rpc_port: 8329,
             })
         );
     }
@@ -1806,10 +1818,7 @@ mod tests {
         match conf.into_command().unwrap().cmd {
             Cmd::Run(c) => {
                 assert_eq!(c.name, "Somebody");
-                assert!(c
-                    .net_conf
-                    .client_version
-                    .starts_with("OpenEthereum/Somebody/"));
+                assert!(c.net_conf.client_version.starts_with("Ovbc/Somebody/"));
             }
             _ => panic!("Should be Cmd::Run"),
         }
@@ -1830,20 +1839,20 @@ mod tests {
         ]);
 
         // then
-        assert_eq!(conf0.net_addresses().unwrap().0.port(), 30304);
-        assert_eq!(conf0.network_settings().unwrap().network_port, 30304);
-        assert_eq!(conf0.network_settings().unwrap().rpc_port, 8546);
-        assert_eq!(conf0.http_config().unwrap().port, 8546);
-        assert_eq!(conf0.ws_config().unwrap().port, 8547);
+        assert_eq!(conf0.net_addresses().unwrap().0.port(), 28330);
+        assert_eq!(conf0.network_settings().unwrap().network_port, 28330);
+        assert_eq!(conf0.network_settings().unwrap().rpc_port, 8330);
+        assert_eq!(conf0.http_config().unwrap().port, 8330);
+        assert_eq!(conf0.ws_config().unwrap().port, 8331);
         assert_eq!(conf0.secretstore_config().unwrap().port, 8084);
         assert_eq!(conf0.secretstore_config().unwrap().http_port, 8083);
         assert_eq!(conf0.stratum_options().unwrap().unwrap().port, 8009);
 
-        assert_eq!(conf1.net_addresses().unwrap().0.port(), 30304);
-        assert_eq!(conf1.network_settings().unwrap().network_port, 30304);
+        assert_eq!(conf1.net_addresses().unwrap().0.port(), 28330);
+        assert_eq!(conf1.network_settings().unwrap().network_port, 28330);
         assert_eq!(conf1.network_settings().unwrap().rpc_port, 8545);
         assert_eq!(conf1.http_config().unwrap().port, 8545);
-        assert_eq!(conf1.ws_config().unwrap().port, 8547);
+        assert_eq!(conf1.ws_config().unwrap().port, 8331);
         assert_eq!(conf1.secretstore_config().unwrap().port, 8084);
         assert_eq!(conf1.secretstore_config().unwrap().http_port, 8083);
     }
@@ -1856,7 +1865,7 @@ mod tests {
             conf.net_addresses().unwrap().1.unwrap().ip().to_string(),
             "1.1.1.1"
         );
-        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 30303);
+        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 28329);
 
         // Ip with port works, port is discarded
         let conf = parse(&["openethereum", "--nat", "extip:192.168.1.1:123"]);
@@ -1864,12 +1873,12 @@ mod tests {
             conf.net_addresses().unwrap().1.unwrap().ip().to_string(),
             "192.168.1.1"
         );
-        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 30303);
+        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 28329);
 
         // Hostname works
         let conf = parse(&["openethereum", "--nat", "extip:ethereum.org"]);
         assert!(conf.net_addresses().unwrap().1.is_some());
-        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 30303);
+        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 28329);
 
         // Hostname works, garbage at the end is discarded
         let conf = parse(&[
@@ -1878,7 +1887,7 @@ mod tests {
             "extip:ethereum.org:whatever bla bla 123",
         ]);
         assert!(conf.net_addresses().unwrap().1.is_some());
-        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 30303);
+        assert_eq!(conf.net_addresses().unwrap().1.unwrap().port(), 28329);
 
         // Garbage is error
         let conf = parse(&["openethereum", "--nat", "extip:blabla"]);

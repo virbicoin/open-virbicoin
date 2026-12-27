@@ -71,8 +71,8 @@ impl str::FromStr for SpecType {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let spec = match s {
-            "eth" | "ethereum" | "foundation" | "mainnet" => SpecType::Foundation,
-            "virbicoin" | "vbc" => SpecType::Virbicoin,
+            "eth" | "ethereum" | "foundation" => SpecType::Foundation,
+            "virbicoin" | "vbc" | "mainnet" => SpecType::Virbicoin,
             "virbicoin-testnet" | "vbc-testnet" | "testnet" => SpecType::VirbicoinTestnet,
             "poanet" | "poacore" => SpecType::Poanet,
             "xdai" => SpecType::Xdai,
@@ -392,7 +392,9 @@ mod tests {
         assert_eq!(SpecType::Foundation, "eth".parse().unwrap());
         assert_eq!(SpecType::Foundation, "ethereum".parse().unwrap());
         assert_eq!(SpecType::Foundation, "foundation".parse().unwrap());
-        assert_eq!(SpecType::Foundation, "mainnet".parse().unwrap());
+        assert_eq!(SpecType::Virbicoin, "virbicoin".parse().unwrap());
+        assert_eq!(SpecType::Virbicoin, "vbc".parse().unwrap());
+        assert_eq!(SpecType::Virbicoin, "mainnet".parse().unwrap());
         assert_eq!(SpecType::Poanet, "poanet".parse().unwrap());
         assert_eq!(SpecType::Poanet, "poacore".parse().unwrap());
         assert_eq!(SpecType::Xdai, "xdai".parse().unwrap());

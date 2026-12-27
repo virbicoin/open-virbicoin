@@ -1,3 +1,12 @@
+## OpenVirBiCoin (ovbc) v3.3.19 (unreleased)
+
+Command line:
+* **`--chain mainnet` now selects VirBiCoin**, and so does `chain = "mainnet"`
+  in `config.toml`. It used to select Ethereum, although `testnet` has been the
+  VirBiCoin Testnet since v3.3.15 and `gvbc --mainnet` is VirBiCoin. If you run
+  Ovbc on Ethereum under this name, change it to `ethereum`. Without `--chain`,
+  nothing changes: the default was and is VirBiCoin.
+
 ## OpenVirBiCoin (ovbc) v3.3.18
 
 This release pairs with go-virbicoin v1.10.28. Consensus code is unchanged.
